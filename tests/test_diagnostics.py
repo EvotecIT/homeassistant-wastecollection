@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -23,11 +23,12 @@ def test_cached_health_is_private_and_entry_scoped(monkeypatch):
         state=SimpleNamespace(value="loaded"),
     )
     hass = SimpleNamespace()
-    runtime = SimpleNamespace(
-        last_update_success=False,
-        shell=SimpleNamespace(
-            refreshtime=datetime.now() - timedelta(days=3), url="private-address"
-        ),
+    monkeypatch.setattr(
+        diagnostics, "date", SimpleNamespace(today=lambda: date(2026, 1, 10))
+    )
+    runtime = SimpleNamespace(last_update_success=False)
+    runtime.shell = SimpleNamespace(
+        refreshtime=datetime(2026, 1, 7, 12), url="private-address"
     )
     hass.data = {diagnostics.DOMAIN: {"selected": runtime, "other": object()}}
     report = asyncio.run(diagnostics.async_get_config_entry_diagnostics(hass, entry))
